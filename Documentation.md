@@ -10,6 +10,7 @@ Scripter-Hub-Website/
 ├── index.html # Main hub
 ├── status.html # Status page
 ├── scripts.html # Scripts library
+├── executors.html # Executors list
 ├── Documentation.md # This file
 └── Images/ # Game images
 
@@ -33,10 +34,11 @@ text
   gameUrl: "https://www.roblox.com/games/1234567890/Your-Game",
   script: `loadstring(game:HttpGet("YOUR_SCRIPT_URL"))()`,
   youtube: "https://youtube.com/@yourchannel",
-  discord: "https://discord.gg/yourinvite",
-  status: "Working | OP ⭐"
+  discord: "https://discord.gg/yourinvite"
 }
 ```
+
+> `youtube` and `discord` are optional - leave them as `""` and their buttons are hidden automatically.
 
 **Step 3:** Upload image to Images/ folder
 
@@ -76,6 +78,25 @@ Colors:
 exe-green → 🟢 Working
 exe-red → 🔴 Down
 exe-blue → 🔵 Unknown
+
+🛠️ Adding a New Executor (executors.html)
+Open `executors.html` and find the `executorsData` list near the bottom. Copy an example block and change its fields:
+
+```javascript
+{
+  name: "Executor Name",              // shown big on the card
+  version: "1.0.0",                    // shown as "Version: 1.0.0"
+  tag: "Free",                        // "Free" or "Paid" (the pill)
+  image: "Images/ExecutorName.png",    // logo in the Images/ folder
+  discord: "https://discord.gg/invite",// "" hides the Discord button
+  website: "https://executor.com"      // "" hides the Website button
+}
+```
+
+Field notes:
+- `tag` → `Free` gets a green pill, `Paid` gets a gold one
+- `discord` / `website` → leave as `""` to hide that button on the card
+- `image` → upload the logo to `Images/`; if it is missing a placeholder shows instead
 
 🏠 Main Hub (index.html)
 Change title text:

@@ -193,6 +193,71 @@
       filter: drop-shadow(0 0 4px rgba(255,215,0,0.2));
     }
 
+    /* --- Executors unlock button --- */
+    .btn-unlock {
+      background: rgba(30, 30, 30, 0.5);
+      color: #a0a0a0;
+      border: 1px solid rgba(255, 215, 0, 0.1);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-unlock .lock-icon {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .btn-unlock:hover {
+      background: rgba(50, 50, 50, 0.5);
+      border-color: rgba(255, 215, 0, 0.25);
+      color: #d4d4d4;
+    }
+
+    /* the animation that plays on the first click */
+    .btn-unlock.unlocking {
+      pointer-events: none;
+      animation: unlockPulse 1.4s ease-in-out;
+      border-color: rgba(255, 215, 0, 0.7);
+    }
+
+    .btn-unlock.unlocking .lock-icon {
+      animation: lockShake 1.4s ease-in-out;
+    }
+
+    /* the button after it is unlocked */
+    .btn-unlock.unlocked {
+      color: #ffe28a;
+      background: rgba(60, 50, 20, 0.45);
+      border-color: rgba(255, 215, 0, 0.55);
+      animation: unlockedGlow 2.4s ease-in-out infinite;
+    }
+
+    .btn-unlock.unlocked .lock-icon {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px rgba(255,215,0,0.6));
+    }
+
+    @keyframes unlockPulse {
+      0%   { transform: scale(1);            box-shadow: 0 0 0 rgba(255,215,0,0); }
+      15%  { transform: scale(1.06) rotate(-2deg); }
+      30%  { transform: scale(1.1) rotate(2deg); }
+      45%  { transform: scale(1.12) rotate(-2deg); box-shadow: 0 0 30px rgba(255,215,0,0.55); }
+      60%  { transform: scale(1.06) rotate(1deg); }
+      80%  { transform: scale(1.02);         box-shadow: 0 0 16px rgba(255,215,0,0.35); }
+      100% { transform: scale(1);            box-shadow: 0 0 10px rgba(255,215,0,0.2); }
+    }
+
+    @keyframes lockShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-14deg); }
+      40% { transform: rotate(12deg); }
+      60% { transform: rotate(-10deg); }
+      80% { transform: rotate(8deg); }
+    }
+
+    @keyframes unlockedGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(255,215,0,0.15), 0 6px 14px rgba(0,0,0,0.5); }
+      50%      { box-shadow: 0 0 26px rgba(255,215,0,0.35), 0 6px 14px rgba(0,0,0,0.5); }
+    }
+
     .page-indicator {
       margin-top: 2.5rem;
       padding: 0.8rem 1.2rem;
@@ -331,9 +396,9 @@
       <!-- Obfuscator -->
       <a href="https://scripter-coder.github.io/Scripter-s-Obfuscator/" class="btn">💎 Obfuscator</a>
 
-      <!-- Executors (Soon) - locked -->
-      <button class="btn btn-locked" disabled>
-        <span class="lock-icon">🔒</span> Executors (Soon)
+      <!-- Executors - first click unlocks it, second click opens it -->
+      <button class="btn btn-unlock" id="executorsBtn">
+        <span class="lock-icon" id="executorsLock">🔒</span> Executors
       </button>
 
       <!-- Other Executors (Soon) - locked -->
@@ -391,7 +456,7 @@
         'status': '📊 Scripts/Executors Status',
         'scripts': '📜 Scripts',
         'obfuscator': '💎 Obfuscator — external site',
-        'executors': '🔒 Executors (Soon) — locked',
+        'executors': '🛠️ Executors',
         'other': '🔒 Other Executors (Soon) — locked',
         'wiki': '🔒 Wiki (Soon) — locked',
         'scripts2': '🔒 📜 Scripts (ScriptBlox & More) — locked',
@@ -423,14 +488,46 @@
         });
       });
 
+      // ============ EXECUTORS UNLOCK BUTTON ============
+      // First click: plays the unlock animation. Second click: opens the page.
+      const executorsBtn = document.getElementById('executorsBtn');
+      const executorsLock = document.getElementById('executorsLock');
+      let executorsUnlocked = false;
+      let executorsAnimating = false;
+
+      executorsBtn.addEventListener('click', function() {
+        if (executorsAnimating) return;
+
+        if (!executorsUnlocked) {
+          executorsUnlocked = true;
+          executorsAnimating = true;
+          executorsBtn.classList.add('unlocking');
+          pageNameSpan.textContent = '🔓 Unlocking Executors...';
+
+          setTimeout(() => { executorsLock.textContent = '🔓'; }, 550);
+
+          setTimeout(() => {
+            executorsAnimating = false;
+            executorsBtn.classList.remove('unlocking');
+            executorsBtn.classList.add('unlocked');
+            pageNameSpan.textContent = '🔓 Executors unlocked — click again to open';
+            displayDiv.style.background = 'rgba(60,50,20,0.45)';
+            setTimeout(() => { displayDiv.style.background = 'rgba(0,0,0,0.4)'; }, 600);
+          }, 1400);
+        } else {
+          pageNameSpan.textContent = pageMap['executors'];
+          window.location.href = 'executors.html';
+        }
+      });
+
       // Handle locked buttons
       document.querySelectorAll('.btn-locked').forEach(btn => {
         btn.addEventListener('click', function(e) {
           e.preventDefault();
           const text = this.textContent.trim();
           let msg = '🔒 ';
-          if (text.includes('Executors')) msg += 'Executors (Soon) — coming later';
-          else if (text.includes('Other Executors')) msg += 'Other Executors (Soon) — coming later';
+          if (text.includes('Other Executors')) msg += 'Other Executors (Soon) — coming later';
+          else if (text.includes('Executors')) msg += 'Executors — coming later';
           else if (text.includes('Wiki')) msg += 'Wiki (Soon) — coming later';
           else if (text.includes('ScriptBlox')) msg += 'Scripts (ScriptBlox & More) — coming later';
           else if (text.includes('Deobfuscator')) msg += 'Deobfuscator — coming later';

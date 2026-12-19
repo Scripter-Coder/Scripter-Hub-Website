@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✧ ScripterHub — Executors ✧</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: #0b0b0b;
+      padding: 2rem 1rem;
+    }
+
+    .animated-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: linear-gradient(145deg, #1a1a1a, #2b2b2b);
+      background-size: 400% 400%;
+      animation: colorPulse 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes colorPulse {
+      0% { background: #0a0a0a; }
+      30% { background: #2e2e2e; }
+      60% { background: #b0b0b0; }
+      85% { background: #4a4a4a; }
+      100% { background: #0a0a0a; }
+    }
+
+    .bg-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 40%, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.7) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .portal {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 900px;
+      background: rgba(10, 10, 10, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 3rem;
+      padding: 2rem 1.5rem 2.5rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 1.2rem;
+      color: #aaa;
+      text-decoration: none;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 4px;
+      transition: 0.2s;
+    }
+    .back-link:hover {
+      color: #f0f0f0;
+      border-bottom-color: rgba(255,255,255,0.3);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #f0f0f0;
+      text-shadow: 0 0 12px rgba(255,255,255,0.15);
+      margin-bottom: 0.5rem;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    h1 small {
+      font-size: 1rem;
+      font-weight: 300;
+      color: #aaa;
+      display: block;
+      margin-top: 6px;
+      letter-spacing: 2px;
+    }
+
+    /* ============ EXECUTOR LIST ============ */
+    .executors-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1.8rem;
+    }
+
+    .executor-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(20, 20, 20, 0.6);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 1.4rem;
+      padding: 1rem 1.2rem;
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    .executor-card:hover {
+      transform: translateY(-3px);
+      background: rgba(30, 30, 30, 0.7);
+      border-color: rgba(255,255,255,0.08);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+
+    /* the small square executor logo */
+    .exec-image {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .exec-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .exec-image .placeholder-text {
+      color: #555;
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .exec-info {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+    .exec-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #e8e8e8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exec-version {
+      font-size: 0.8rem;
+      color: #888;
+      font-weight: 300;
+      margin-top: 2px;
+    }
+
+    /* the Free / Paid pill */
+    .exec-tag {
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 0.32rem 1rem;
+      border-radius: 30px;
+    }
+    .tag-free {
+      background: rgba(0, 255, 150, 0.08);
+      color: #66d9a0;
+      border: 1px solid rgba(0, 255, 150, 0.12);
+    }
+    .tag-paid {
+      background: rgba(255, 200, 60, 0.08);
+      color: #ffd166;
+      border: 1px solid rgba(255, 200, 60, 0.14);
+    }
+
+    /* Discord + Website buttons, stacked like in the sketch */
+    .exec-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      min-width: 110px;
+      padding: 0.45rem 0.9rem;
+      border-radius: 40px;
+      border: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.05);
+      color: #bbb;
+    }
+    .action-btn:hover {
+      transform: scale(1.04);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-discord { background: rgba(88, 101, 242, 0.15); color: #7a8cff; border-color: rgba(88,101,242,0.1); }
+    .btn-discord:hover { background: rgba(88, 101, 242, 0.25); }
+
+    .btn-website { background: rgba(0, 200, 255, 0.1); color: #6bcfff; border-color: rgba(0,200,255,0.08); }
+    .btn-website:hover { background: rgba(0, 200, 255, 0.2); }
+
+    .add-note {
+      margin-top: 2rem;
+      padding: 1rem 1.2rem;
+      border-radius: 1rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px dashed rgba(255,255,255,0.08);
+      color: #777;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      text-align: left;
+    }
+    .add-note code {
+      color: #9ab;
+      background: rgba(255,255,255,0.04);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .portal { padding: 1.2rem 0.8rem; }
+      h1 { font-size: 1.6rem; }
+      .executor-card {
+        flex-wrap: wrap;
+      }
+      .exec-info { flex-basis: calc(100% - 64px - 1rem - 70px); }
+      .exec-tag { order: 3; }
+      .exec-actions {
+        flex-direction: row;
+        flex-basis: 100%;
+        justify-content: flex-end;
+      }
+      .action-btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="animated-bg"></div>
+  <div class="bg-overlay"></div>
+
+  <div class="portal">
+
+    <a href="index.html" class="back-link">← Back to Hub</a>
+
+    <h1>
+      🛠️ Executors
+      <small>pick your executor · free or paid</small>
+    </h1>
+
+    <div class="executors-list" id="executorsList">
+      <!-- Cards will be injected by JS -->
+    </div>
+
+    <div class="add-note">
+      💡 Want to add your own executor? Open this file and edit the
+      <code>executorsData</code> list near the bottom. Copy one of the example
+      entries, change its fields and save. Full guide is in
+      <code>Documentation.md</code>.
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ============ EXECUTOR DATA ============
+      //
+      // Each entry is one card. The fields are:
+      //
+      //   name    the executor's name          (shown big)
+      //   version the version text             (shown as "Version: X")
+      //   tag     "Free" or "Paid"             (the pill; any other text is shown too)
+      //   image   a path to its logo            (put the file in the Images/ folder)
+      //   discord a Discord invite url         (leave "" to hide the Discord button)
+      //   website a website url                (leave "" to hide the Website button)
+      //
+      // To add a new executor: copy one example block (from { to },) and change it.
+      const executorsData = [
+        // ---- EXAMPLE 1: every field filled (use this as your template) ----
+        {
+          name: "Example Executor",
+          version: "1.0.0",
+          tag: "Free",
+          image: "Images/ExampleExecutor.png",
+          discord: "https://discord.gg/example",
+          website: "https://example.com"
+        },
+        // ---- EXAMPLE 2: no website -> the Website button is hidden ----
+        {
+          name: "Another Executor",
+          version: "2.3.1",
+          tag: "Free",
+          image: "Images/AnotherExecutor.png",
+          discord: "https://discord.gg/another",
+          website: ""
+        },
+        // ---- EXAMPLE 3: paid + no discord -> only the Website button shows ----
+        {
+          name: "Premium Executor",
+          version: "5.0.0",
+          tag: "Paid",
+          image: "Images/PremiumExecutor.png",
+          discord: "",
+          website: "https://premium.example.com"
+        }
+      ];
+
+      // ============ RENDER ============
+      const list = document.getElementById('executorsList');
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderExecutors() {
+        let html = '';
+
+        executorsData.forEach(exec => {
+          const tagClass = (exec.tag || '').toLowerCase() === 'paid' ? 'tag-paid' : 'tag-free';
+          const tag = exec.tag ? `<span class="exec-tag ${tagClass}">${escapeHtml(exec.tag)}</span>` : '';
+
+          let actions = '';
+          if (exec.discord && exec.discord.trim() !== '') {
+            actions += `<a href="${escapeHtml(exec.discord)}" target="_blank" class="action-btn btn-discord">💬 Discord</a>`;
+          }
+          if (exec.website && exec.website.trim() !== '') {
+            actions += `<a href="${escapeHtml(exec.website)}" target="_blank" class="action-btn btn-website">🌐 Website</a>`;
+          }
+
+          html += `
+            <div class="executor-card">
+              <div class="exec-image">
+                <img src="${escapeHtml(exec.image)}" alt="${escapeHtml(exec.name)}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'placeholder-text\\'>🖼️ ${escapeHtml(exec.name)}</span>'">
+              </div>
+              <div class="exec-info">
+                <div class="exec-name">${escapeHtml(exec.name)}</div>
+                <div class="exec-version">Version: ${escapeHtml(exec.version)}</div>
+              </div>
+              ${tag}
+              <div class="exec-actions">
+                ${actions}
+              </div>
+            </div>`;
+        });
+
+        list.innerHTML = html;
+      }
+
+      renderExecutors();
+
+    })();
+  </script>
+
+</body>
+</html>
