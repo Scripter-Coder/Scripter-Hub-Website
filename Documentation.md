@@ -80,23 +80,18 @@ exe-red → 🔴 Down
 exe-blue → 🔵 Unknown
 
 🛠️ Adding a New Executor (executors.html)
-Open `executors.html` and find the `executorsData` list near the bottom. Copy an example block and change its fields:
+Open `executors.html` and find the `executorSections` list near the bottom. Each section (like `WINDOWS EXECUTORS`) has an `executors` list. Copy one line and change its fields:
 
 ```javascript
-{
-  name: "Executor Name",              // shown big on the card
-  version: "1.0.0",                    // shown as "Version: 1.0.0"
-  tag: "Free",                        // "Free" or "Paid" (the pill)
-  image: "Images/ExecutorName.png",    // logo in the Images/ folder
-  discord: "https://discord.gg/invite",// "" hides the Discord button
-  website: "https://executor.com"      // "" hides the Website button
-}
+{ name: "Executor Name", version: "1.0.0", tag: "Free", image: "", discord: "https://discord.gg/invite", website: "https://executor.com" },
 ```
 
 Field notes:
-- `tag` → `Free` gets a green pill, `Paid` gets a gold one
-- `discord` / `website` → leave as `""` to hide that button on the card
-- `image` → upload the logo to `Images/`; if it is missing a placeholder shows instead
+- `tag` → `Free` = green pill, `Paid` = yellow pill, `Key System` = purple pill
+- `discord` / `website` → leave as `""` to hide that button
+- if BOTH are `""` → the card shows an `Unavailable` button instead
+- `image` → optional logo path in `Images/`; without it the first letter of the name shows
+- to add a new section, copy a `{ title: "...", executors: [...] }` block
 
 🏠 Main Hub (index.html)
 Change title text:

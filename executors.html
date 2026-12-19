@@ -139,17 +139,20 @@
       align-items: center;
       justify-content: center;
     }
+    .exec-image {
+      position: relative;
+    }
     .exec-image img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    .exec-image .placeholder-text {
-      color: #555;
-      font-size: 0.7rem;
-      letter-spacing: 0.5px;
-      text-align: center;
-      padding: 0 4px;
+    .exec-letter {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #8a8a8a;
     }
 
     .exec-info {
@@ -191,6 +194,44 @@
       background: rgba(255, 200, 60, 0.08);
       color: #ffd166;
       border: 1px solid rgba(255, 200, 60, 0.14);
+    }
+    .tag-key {
+      background: rgba(180, 100, 255, 0.1);
+      color: #c99bff;
+      border: 1px solid rgba(180, 100, 255, 0.18);
+    }
+
+    /* section headers, like "WINDOWS EXECUTORS" */
+    .section-title {
+      margin: 2.2rem 0 0.3rem;
+      padding-left: 0.8rem;
+      border-left: 3px solid rgba(255, 255, 255, 0.15);
+      color: #dcdcdc;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-align: left;
+    }
+
+    .section-note {
+      color: #666;
+      text-align: center;
+      padding: 2.5rem 0;
+      font-size: 1rem;
+      letter-spacing: 3px;
+    }
+
+    /* fallback when an executor has no Discord and no Website */
+    .btn-unavailable {
+      background: rgba(120, 120, 120, 0.08);
+      color: #777;
+      border-color: rgba(255, 255, 255, 0.04);
+      cursor: not-allowed;
+    }
+    .btn-unavailable:hover {
+      transform: none;
+      background: rgba(120, 120, 120, 0.08);
+      color: #777;
     }
 
     /* Discord + Website buttons, stacked like in the sketch */
@@ -288,9 +329,9 @@
 
     <div class="add-note">
       💡 Want to add your own executor? Open this file and edit the
-      <code>executorsData</code> list near the bottom. Copy one of the example
-      entries, change its fields and save. Full guide is in
-      <code>Documentation.md</code>.
+      <code>executorSections</code> list near the bottom. Copy one entry line
+      (from <code>{</code> to <code>},</code>), change its fields and save.
+      Full guide is in <code>Documentation.md</code>.
     </div>
 
   </div>
@@ -301,43 +342,69 @@
 
       // ============ EXECUTOR DATA ============
       //
-      // Each entry is one card. The fields are:
+      // Sections are rendered top to bottom. Each executor has:
       //
-      //   name    the executor's name          (shown big)
-      //   version the version text             (shown as "Version: X")
-      //   tag     "Free" or "Paid"             (the pill; any other text is shown too)
-      //   image   a path to its logo            (put the file in the Images/ folder)
-      //   discord a Discord invite url         (leave "" to hide the Discord button)
-      //   website a website url                (leave "" to hide the Website button)
+      //   name    the executor's name            (shown big)
+      //   version the version text               (shown as "Version: X")
+      //   tag     "Free" | "Paid" | "Key System"  (the colored pill)
+      //   image   a path to its logo              (optional, put it in Images/)
+      //   discord a Discord invite url           (leave "" to hide the button)
+      //   website a website url                  (leave "" to hide the button)
       //
-      // To add a new executor: copy one example block (from { to },) and change it.
-      const executorsData = [
-        // ---- EXAMPLE 1: every field filled (use this as your template) ----
+      // If BOTH discord and website are "", the card shows an
+      // "Unavailable" button instead.
+      //
+      // To add a new executor: copy one line (from { to },), change it,
+      // and put it under the right section.
+      const executorSections = [
         {
-          name: "Example Executor",
-          version: "1.0.0",
-          tag: "Free",
-          image: "Images/ExampleExecutor.png",
-          discord: "https://discord.gg/example",
-          website: "https://example.com"
+          title: "🪟 WINDOWS EXECUTORS",
+          executors: [
+            { name: "Athena", version: "1.1.2", tag: "Key System", image: "", discord: "https://discord.com/invite/Q2VxSvqeSP", website: "https://getathena.gg" },
+            { name: "ByteBreakerCC", version: "1.5.0", tag: "Free", image: "", discord: "https://discord.com/invite/qfyfqMnBYK", website: "https://bytebreaker.cc" },
+            { name: "Bunni.fun", version: "2.0.1.R7", tag: "Key System", image: "", discord: "https://discord.com/invite/9DPW2G22cF", website: "https://bunni.fun" },
+            { name: "ChocoSploit", version: "3.1.0", tag: "Free", image: "", discord: "", website: "https://chocosploit.com" },
+            { name: "Cryptic", version: "2.702", tag: "Free", image: "", discord: "", website: "https://cryptic.com.de" },
+            { name: "Codex", version: "1.1.0", tag: "Free", image: "", discord: "https://discord.com/invite/codexlol", website: "https://www.codex.lol/" },
+            { name: "CheatHub", version: "unknown", tag: "Free", image: "", discord: "", website: "https://cheathub.carrd.co/" },
+            { name: "Drift", version: "unknown", tag: "Key System", image: "", discord: "", website: "" },
+            { name: "Fluxus Z", version: "unknown", tag: "Free", image: "", discord: "https://discord.com/invite/fluxusz", website: "https://fluxusz.com/" },
+            { name: "Isaeva", version: "2.7.9", tag: "Paid", image: "", discord: "https://discord.gg/2wZctDCxsf", website: "https://isaeva.xyz/" },
+            { name: "JJSploit", version: "9.0.5", tag: "Free", image: "", discord: "https://discord.com/invite/SRardZmDEV", website: "https://wearedevs.net/JJSploit" },
+            { name: "Krnl", version: "unknown", tag: "Key System", image: "", discord: "", website: "" },
+            { name: "Lovreware", version: "unknown", tag: "Paid", image: "", discord: "", website: "https://bigrat.monster/" },
+            { name: "Luna", version: "unknown", tag: "Free", image: "", discord: "https://discord.com/invite/luna-official-1075591621325901934", website: "" },
+            { name: "Lucid", version: "1.0.4, build 4", tag: "Paid", image: "", discord: "https://discord.com/invite/Jup2CS3nE8", website: "https://getlucid.gg/" },
+            { name: "Lynx", version: "2.751", tag: "Paid", image: "", discord: "https://discord.com/invite/getlynx", website: "https://getlynx.gg/" },
+            { name: "Madium", version: "3.1.8", tag: "Key System", image: "", discord: "https://discord.com/invite/olemad", website: "https://getmadium.net/" },
+            { name: "Nexomia", version: "0.5.3", tag: "Free", image: "", discord: "https://discord.com/invite/xsEFWcjbab", website: "https://nexomia.win/" },
+            { name: "Pluto", version: "unknown", tag: "Free", image: "", discord: "", website: "" },
+            { name: "Pottasium", version: "unknown", tag: "Paid", image: "", discord: "https://discord.com/invite/potassium", website: "https://www.potassium.pro/" },
+            { name: "Pearl", version: "unknown", tag: "Free", image: "", discord: "", website: "" },
+            { name: "Ronix", version: "2.746", tag: "Free", image: "", discord: "", website: "https://ronixexe.com/" },
+            { name: "Real", version: "3.4.3", tag: "Key System", image: "", discord: "https://discord.gg/projectreal", website: "https://projectreal.gg/" },
+            { name: "Seliware", version: "2.4.9", tag: "Paid", image: "", discord: "https://discord.com/invite/nzEggEE9vx", website: "https://seliware.com/" },
+            { name: "SirHurt", version: "5", tag: "Paid", image: "", discord: "https://discord.com/invite/CPKvWTgFdV", website: "https://sirhurt.net/" },
+            { name: "Solara", version: "0.1.9b & Legacy 3.297", tag: "Free", image: "", discord: "", website: "https://getsolara.dev/" },
+            { name: "Swift", version: "unknown", tag: "Free", image: "", discord: "", website: "" },
+            { name: "Synapse Z", version: "unknown", tag: "Paid", image: "", discord: "https://discord.com/invite/synz", website: "https://z.synapse.do/" },
+            { name: "Solstice", version: "unknown", tag: "Free", image: "", discord: "", website: "" },
+            { name: "Valex", version: "unknown", tag: "Free", image: "", discord: "", website: "" },
+            { name: "Velocity", version: "1.7.4", tag: "Key System", image: "", discord: "https://discord.com/invite/velocityide", website: "https://getvelocity.llc/" },
+            { name: "Volcano", version: "unknown", tag: "Key System", image: "", discord: "https://discord.com/invite/7Es9WeTF4K", website: "https://volcano.wtf/" },
+            { name: "Volt", version: "unknown", tag: "Paid", image: "", discord: "https://discord.com/invite/pNUgJHxfGE", website: "https://volt.rs/" },
+            { name: "Vega X", version: "unknown", tag: "Key System", image: "", discord: "", website: "" },
+            { name: "VeilX", version: "unknown", tag: "Free", image: "", discord: "", website: "" },
+            { name: "Wave", version: "unknown", tag: "Paid", image: "", discord: "https://discord.com/invite/rARhPpN7fY", website: "https://getwave.gg/" },
+            { name: "Xeno", version: "1.3.65", tag: "Free", image: "", discord: "https://discord.com/invite/xe-no", website: "https://www.xeno.onl/" },
+            { name: "YuB-X", version: "unknown", tag: "Free", image: "", discord: "", website: "" },
+            { name: "Zenith", version: "unknown", tag: "Paid", image: "", discord: "", website: "" }
+          ]
         },
-        // ---- EXAMPLE 2: no website -> the Website button is hidden ----
         {
-          name: "Another Executor",
-          version: "2.3.1",
-          tag: "Free",
-          image: "Images/AnotherExecutor.png",
-          discord: "https://discord.gg/another",
-          website: ""
-        },
-        // ---- EXAMPLE 3: paid + no discord -> only the Website button shows ----
-        {
-          name: "Premium Executor",
-          version: "5.0.0",
-          tag: "Paid",
-          image: "Images/PremiumExecutor.png",
-          discord: "",
-          website: "https://premium.example.com"
+          title: "🍎 MAC/EXTERNAL EXECUTORS",
+          executors: [],
+          note: "Soon..."
         }
       ];
 
@@ -352,35 +419,65 @@
           .replace(/"/g, '&quot;');
       }
 
+      function tagClass(tag) {
+        const t = String(tag || '').toLowerCase();
+        if (t === 'paid') return 'tag-paid';
+        if (t === 'key system') return 'tag-key';
+        return 'tag-free';
+      }
+
+      function executorCard(exec) {
+        const letter = escapeHtml((exec.name || '?').trim().charAt(0).toUpperCase());
+
+        // the letter shows while there is no image (or if the image fails)
+        const imageHtml = (exec.image && exec.image.trim() !== '')
+          ? `<span class="exec-letter">${letter}</span><img src="${escapeHtml(exec.image)}" alt="${escapeHtml(exec.name)}" onerror="this.remove()">`
+          : `<span class="exec-letter">${letter}</span>`;
+
+        const tag = exec.tag
+          ? `<span class="exec-tag ${tagClass(exec.tag)}">${escapeHtml(exec.tag)}</span>`
+          : '';
+
+        let actions = '';
+        if (exec.discord && exec.discord.trim() !== '') {
+          actions += `<a href="${escapeHtml(exec.discord)}" target="_blank" class="action-btn btn-discord">💬 Discord</a>`;
+        }
+        if (exec.website && exec.website.trim() !== '') {
+          actions += `<a href="${escapeHtml(exec.website)}" target="_blank" class="action-btn btn-website">🌐 Website</a>`;
+        }
+        // no Discord AND no Website -> the fallback button
+        if (actions === '') {
+          actions = `<button class="action-btn btn-unavailable" disabled>🚫 Unavailable</button>`;
+        }
+
+        return `
+          <div class="executor-card">
+            <div class="exec-image">${imageHtml}</div>
+            <div class="exec-info">
+              <div class="exec-name">${escapeHtml(exec.name)}</div>
+              <div class="exec-version">Version: ${escapeHtml(exec.version)}</div>
+            </div>
+            ${tag}
+            <div class="exec-actions">
+              ${actions}
+            </div>
+          </div>`;
+      }
+
       function renderExecutors() {
         let html = '';
 
-        executorsData.forEach(exec => {
-          const tagClass = (exec.tag || '').toLowerCase() === 'paid' ? 'tag-paid' : 'tag-free';
-          const tag = exec.tag ? `<span class="exec-tag ${tagClass}">${escapeHtml(exec.tag)}</span>` : '';
+        executorSections.forEach(section => {
+          html += `<div class="section-title">${escapeHtml(section.title)}</div>`;
 
-          let actions = '';
-          if (exec.discord && exec.discord.trim() !== '') {
-            actions += `<a href="${escapeHtml(exec.discord)}" target="_blank" class="action-btn btn-discord">💬 Discord</a>`;
-          }
-          if (exec.website && exec.website.trim() !== '') {
-            actions += `<a href="${escapeHtml(exec.website)}" target="_blank" class="action-btn btn-website">🌐 Website</a>`;
+          if (!section.executors || section.executors.length === 0) {
+            html += `<div class="section-note">${escapeHtml(section.note || 'Soon...')}</div>`;
+            return;
           }
 
-          html += `
-            <div class="executor-card">
-              <div class="exec-image">
-                <img src="${escapeHtml(exec.image)}" alt="${escapeHtml(exec.name)}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'placeholder-text\\'>🖼️ ${escapeHtml(exec.name)}</span>'">
-              </div>
-              <div class="exec-info">
-                <div class="exec-name">${escapeHtml(exec.name)}</div>
-                <div class="exec-version">Version: ${escapeHtml(exec.version)}</div>
-              </div>
-              ${tag}
-              <div class="exec-actions">
-                ${actions}
-              </div>
-            </div>`;
+          section.executors.forEach(exec => {
+            html += executorCard(exec);
+          });
         });
 
         list.innerHTML = html;
